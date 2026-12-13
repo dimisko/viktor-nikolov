@@ -1,8 +1,9 @@
+import { LText } from './i18n.tsx';
 
-export const GAME_VERSION = "1.2.0";
+export const GAME_VERSION = "1.3.0";
 
 export interface DialogueOption {
-  text: string;
+  text: LText;
   nextId: string;
   requirement?: {
     clueId?: string;
@@ -13,16 +14,16 @@ export interface DialogueOption {
 
 export interface DialogueNode {
   id: string;
-  speaker: string;
-  text: string;
+  speaker: LText;
+  text: LText;
   options: DialogueOption[];
 }
 
 export interface NPC {
   id: string;
-  name: string;
-  role: string;
-  description: string;
+  name: LText;
+  role: LText;
+  description: LText;
   dialogue: Record<string, DialogueNode>;
   initialNode: string;
   imageSource: string;
@@ -30,23 +31,23 @@ export interface NPC {
 
 export interface Clue {
   id: string;
-  name: string;
-  description: string;
+  name: LText;
+  description: LText;
   icon?: string;
   imageSource: string;
 }
 
 export interface SearchResult {
   id: string;
-  description: string;
+  description: LText;
   clueId?: string;
   requiresClueId?: string;
 }
 
 export interface Location {
   id: string;
-  name: string;
-  description: string;
+  name: LText;
+  description: LText;
   npcs: string[]; 
   searches: SearchResult[];
   isInitial?: boolean;
@@ -55,14 +56,15 @@ export interface Location {
 
 export interface Level {
   id: number;
-  title: string;
-  caseFile: string;
+  title: LText;
+  caseFile: LText;
+  motives: Record<string, LText>;
   locations: Record<string, Location>;
   npcs: Record<string, NPC>;
   clues: Record<string, Clue>;
   solution: {
     killerId: string;
-    motive: string;
+    motiveId: string;
     evidenceId: string;
   };
 }
