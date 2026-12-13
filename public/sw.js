@@ -1,10 +1,9 @@
 // Service Worker for Viktor Nikolov
-const CACHE_NAME = 'viktor-nikolov-v1';
-const RUNTIME_CACHE = 'viktor-nikolov-runtime-v1';
+const CACHE_NAME = 'viktor-nikolov-v2';
+const RUNTIME_CACHE = 'viktor-nikolov-runtime-v2';
 
 // Assets to cache on install
 const PRECACHE_ASSETS = [
-  '/',
   '/index.html',
   '/favicon.svg',
   '/manifest.json'
@@ -49,6 +48,25 @@ self.addEventListener('fetch', (event) => {
 
   // Skip service worker and manifest requests
   if (url.pathname.includes('/sw.js') || url.pathname.includes('/manifest.json')) {
+    return;
+  }
+
+  // Pages: network first so new deploys show up immediately; cache is the offline fallback
+  if (event.request.mode === 'navigate') {
+    event.respondWith(
+      fetch(event.request)
+        .then((response) => {
+          const copy = response.clone();
+          caches.open(RUNTIME_CACHE).then((cache) => cache.put(event.request, copy));
+          return response;
+        })
+        .catch(() => caches.match(event.request).then((r) => r || caches.match('/index.html')))
+    );
+    return;
+  }
+
+  // Skip the asset-links file used by the Android app
+  if (url.pathname.startsWith('/.well-known/')) {
     return;
   }
 
